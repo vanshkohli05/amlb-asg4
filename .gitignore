@@ -1,0 +1,9 @@
+# Supplied course input must not be committed as repository data.
+data/
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+# Historical validation contains additional downloaded data; keep it local.
+historical_2024/

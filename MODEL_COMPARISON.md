@@ -1,0 +1,28 @@
+# Date-supported model comparison
+
+These are development checks on the supplied 2025 data, not official 2026 scores. `validate_model.py` and `validate_ipo_rolling.py` limit 13F reports and SEC excerpts to each simulated date. Before fitting or scoring, they retain a supplied company name only when its ordered, model-used word tokens appear together in that company's selected filing excerpt available by that date. Otherwise, the name is blanked for the historical simulation, including for training companies. Character trigrams are generated only from the supported words. Simulated vectors are rounded to the generator’s CSV precision, cosine is recomputed, and only exact ties receive half credit. No matching excerpt does not prove a name was nonpublic; an earlier source or a different excerpt may exist.
+
+`compare_model_variants.py` constructs alternatives in memory and calls these same date-supported checks. It does not modify the model or tables. No 2026-informed genre-term list is used in these historical comparisons. Model settings and variants were considered after observing outcomes in this same limited dataset. Thus, although the fitted inputs are date-filtered, these are retrospective development comparisons, not strictly time-safe backtests of a model selection process or independent estimates.
+
+| Variant | Fixed-date IPO AUC | Matching proxy | New-holdings proxy | Rolling IPO AUC | 2026 ranking similarity |
+|---|---:|---:|---:|---:|---:|
+| Current, 15 factors | 0.6640 | 0.5621 | 0.6012 | 0.7059 | 0.9554 |
+| 5 factors | 0.6523 | 0.5570 | 0.6080 | 0.6999 | 0.9740 |
+| 10 factors | 0.6641 | 0.5661 | 0.5964 | 0.7057 | 0.9629 |
+| Center cold predictions, 0.25 | 0.6690 | 0.5573 | 0.6012 | 0.7157 | 0.9484 |
+| Center cold predictions, 0.50 | 0.6716 | 0.5647 | 0.6012 | 0.7238 | 0.9447 |
+| Cold-only manager fallback | 0.6637 | 0.5621 | 0.6012 | 0.7056 | 0.9554 |
+
+The fixed-date checks cover 22 IPOs and 127 listing pairs within three cohorts; pairs share companies and investors. Ten target names were supported at their decision dates, and the remaining 12 were blanked. Across the three fits, 13 active training-name instances were also blanked. The new-holdings proxy covers 171 investors and established stocks, and does not filter corporate actions. The rolling check fits on the day before each of the same 22 IPOs; 21 target names were supported by the selected excerpts. Name-only fixed-date results were 0.6272 IPO AUC and 0.4907 matching; rolling name-only AUC was 0.6258. The common investor prior alone scored 0.6300 and 0.5000 on the fixed-date IPO and matching proxies.
+
+The 2026 ranking-similarity column is the median Spearman correlation between complete investor rankings for pairs of final IPO vectors. It is a diagnostic, not a 2026 outcome score. The shared stock-side d1 largely drives these rankings but cancels from Test 2 and within-investor Test 3 comparisons, apart from numerical rounding. For the current model, the 2026 IPO factor blocks have mean pairwise cosine 0.785; investor rankings based on those blocks have median correlation 0.709. These are descriptive signals, not measures of matching accuracy.
+
+The table reports the local Mac results. An independent Linux review reported small differences in some historical variant averages and one win count; the cause was not established. The separate 1e-5 table-reproduction requirement remains satisfied in that review.
+
+The five-factor variant weakens fixed-date IPO ranking and matching while improving the new-holdings proxy slightly. The 0.50-centered variant improves 15 of 22 fixed-date IPOs and 16 of 22 rolling IPOs, but its average rolling change for the four after 15 November is −0.0047. Those four form a small sample, and all variants were considered after examining development results. The results do not establish a reliable overall improvement or guarantee performance in 2026.
+
+An additional chronological selection exercise is reproducible with `validate_forward_selection.py`. Its selection function discards all reports and holdings filed after 15 November, then uses available Q3 outcomes to select a prior weight from a fixed grid. An executable check removes later records and verifies that the complete selection result is unchanged. It then scores four later IPOs at their respective pre-IPO dates; the selection code does not use their outcomes, but the overall exercise was designed after development on the same dataset. It selects 0.4 and obtains mean AUC 0.798 on those four. This experiment fixes the IPO-history coefficient to zero, so it does not evaluate the exact submitted model. The grid was documented after development on the same dataset, the later sample is tiny, and the result is not an independent estimate.
+
+**Decision:** retain the original model and tables. Similar 2026 IPO rankings remain a material risk for the matching test.
+
+The local `historical_2024/REPORT.md` adds external-period checks with the submitted settings. After resolving historical issuer identities against the SEC's 2024 securities list, the original late-2024 IPO cohort remains two qualifying listings, AUC 0.730 and matching 0.364 for one pair. A follow-up earlier 2024 cohort, added after reviewing the original holdout, has four qualifying IPOs, AUC 0.944 and matching 0.861 across six pairs. Matching pairs are evaluated within each cohort because their fitted spaces differ. The samples are small, incomplete and use a retrospectively selected 2025 universe; they do not establish an official 2026 score. Data and scripts are kept locally in `historical_2024/` and excluded from Git under the assignment's extra-data restriction.
