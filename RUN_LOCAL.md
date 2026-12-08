@@ -26,4 +26,4 @@ For a simulated date, the checks blank a company name unless its model-used word
 
 `external.parquet` contains dated SEC excerpts and source URLs. Before submitting to Moodle, replace the first two placeholder lines of `answers.md` with the GitHub repository link and pushed commit hash. Consult `SUBMISSION.md` for what belongs on GitHub and Moodle.
 
-An additional external-period 2024 check, including data sources, frozen predictions, scripts and limitations, is documented in `historical_2024/REPORT.md`. That folder contains extra downloaded data and is excluded from Git under the submission rules.
+Additional external-period 2024 and 2023 checks are documented in the local `historical_2024/REPORT.md` and `historical_2024/independent_2023/REPORT.md`. These reports, scripts and extra downloaded data are excluded from Git under the submission rules; `MODEL_COMPARISON.md` summarizes their results and limitations.
